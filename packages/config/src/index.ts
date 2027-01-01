@@ -105,7 +105,7 @@ export const loadConfig = (): QevoraConfig => {
     localMode: toBool(env('QEVORA_LOCAL_MODE'), true),
 
     api: {
-      port: toInt(env('API_PORT'), 4000),
+      port: toInt(env('PORT') || env('API_PORT'), 4000),
       baseUrl: env('API_BASE_URL', 'http://localhost:4000'),
     },
     dashboard: { port: toInt(env('DASHBOARD_PORT'), 3000) },
