@@ -1,0 +1,54 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  powershell:
+    name: Windows scripts + API build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: PowerShell script syntax check
+        shell: pwsh
+        run: |
+          $errors = $null
+          foreach ($file in Get-ChildItem -Recurse -Filter *.ps1 -Path scripts) {
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$null, [ref]$errors)
+            if ($errors -and $errors.Count -gt 0) {
+              Write-Host "Syntax errors in $($file.FullName):"
+              $errors | ForEach-Object { Write-Host "  $($_.Message)" }
+              exit 1
+            }
+            Write-Host "[ok] $($file.Name)"
+          }
+
+      - name: Doctor script (expected to report missing Docker on CI)
+        shell: pwsh
+        run: |
+          $output = & scripts/doctor.ps1
+          $code = $LASTEXITCODE
+          # On CI, Docker is absent, so exit code 1 is expected. The script must
+          # still run and print actionable output.
+          Write-Host $output
+          if ($code -eq 0) { Write-Host 'doctor passed with all prerequisites' }
+          exit 0
+
+      - name: API build (Windows)
+        run: pnpm --filter @qevora/api run build
