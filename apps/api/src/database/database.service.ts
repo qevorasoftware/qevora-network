@@ -175,6 +175,31 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
   private async runMigrations(): Promise<void> {
     const driver = this.driver!;
+    if (this.config.database.type === 'postgres') {
+      await driver.exec(`
+        DO $$
+        BEGIN
+          IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_name = 'schema_migrations' AND column_name = 'applied_at' AND data_type = 'integer'
+          ) THEN
+            ALTER TABLE schema_migrations ALTER COLUMN applied_at TYPE BIGINT;
+          END IF;
+          IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_name = 'users' AND column_name = 'created_at' AND data_type = 'integer'
+          ) THEN
+            ALTER TABLE users ALTER COLUMN created_at TYPE BIGINT;
+            ALTER TABLE sessions ALTER COLUMN created_at TYPE BIGINT, ALTER COLUMN expires_at TYPE BIGINT;
+            ALTER TABLE websites ALTER COLUMN created_at TYPE BIGINT, ALTER COLUMN updated_at TYPE BIGINT;
+            ALTER TABLE domains ALTER COLUMN created_at TYPE BIGINT;
+            ALTER TABLE deployments ALTER COLUMN created_at TYPE BIGINT, ALTER COLUMN activated_at TYPE BIGINT;
+            ALTER TABLE storage_objects ALTER COLUMN size TYPE BIGINT, ALTER COLUMN created_at TYPE BIGINT;
+            ALTER TABLE audit_events ALTER COLUMN created_at TYPE BIGINT;
+          END IF;
+        END $$;
+      `);
+    }
     await driver.run(
       'CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at BIGINT NOT NULL)',
     );
