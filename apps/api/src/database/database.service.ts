@@ -100,9 +100,13 @@ class PostgresDriver implements DatabaseDriver {
       password: config.password,
     });
   }
-
+  private translateParams(sql: string): string {
+    let index = 0;
+    return sql.replace(/\?/g, () => `$${++index}`);
+  }
+  
   async all<T>(sql: string, params: QueryParams = []): Promise<T[]> {
-    const result = await this.pool.query(sql, params);
+    const result = await this.pool.query(this.translateParams(sql), params);
     return result.rows as T[];
   }
 
@@ -112,7 +116,7 @@ class PostgresDriver implements DatabaseDriver {
   }
 
   async run(sql: string, params: QueryParams = []): Promise<{ rowsAffected: number }> {
-    const result = await this.pool.query(sql, params);
+    const result = await this.pool.query(this.translateParams(sql), params);
     return { rowsAffected: result.rowCount ?? 0 };
   }
 
@@ -172,7 +176,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private async runMigrations(): Promise<void> {
     const driver = this.driver!;
     await driver.run(
-      'CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)',
+      'CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at BIGINT NOT NULL)',
     );
     const applied = new Set(
       (await driver.all<{ version: string }>('SELECT version FROM schema_migrations')).map(
@@ -180,7 +184,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       ),
     );
     const migrationsDir = join(__dirname, 'migrations');
-    const files = readdirSync(migrationsDir)
+    const files = readdirSync(migrationsDir) 
       .filter((file) => file.endsWith('.sql'))
       .sort();
     for (const file of files) {
