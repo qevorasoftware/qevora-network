@@ -87,7 +87,12 @@ class PostgresDriver implements DatabaseDriver {
   constructor(config: QevoraConfig['database']['postgres']) {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { Pool } = require('pg');
-    this.pool = new Pool({
+    this.pool = config.url
+      ? new Pool({
+          connectionString: config.url,
+          ssl: { rejectUnauthorized: false },
+        })
+      : new Pool({
       host: config.host,
       port: config.port,
       database: config.db,
