@@ -7,14 +7,14 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   role          TEXT NOT NULL DEFAULT 'user',
-  created_at    INTEGER NOT NULL
+  created_at    BIGINT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
   id         TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  created_at INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL
+  created_at BIGINT NOT NULL,
+  expires_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 
@@ -24,8 +24,8 @@ CREATE TABLE IF NOT EXISTS websites (
   name       TEXT NOT NULL,
   slug       TEXT NOT NULL,
   status     TEXT NOT NULL DEFAULT 'local',
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_websites_slug ON websites (slug);
 CREATE INDEX IF NOT EXISTS idx_websites_user ON websites (user_id);
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS domains (
   kind       TEXT NOT NULL DEFAULT 'subdomain',
   canonical  TEXT NOT NULL DEFAULT 'non-www',
   status     TEXT NOT NULL DEFAULT 'pending',
-  created_at INTEGER NOT NULL
+  created_at BIGINT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_domains_hostname ON domains (hostname);
 CREATE INDEX IF NOT EXISTS idx_domains_website ON domains (website_id);
@@ -49,8 +49,8 @@ CREATE TABLE IF NOT EXISTS deployments (
   status         TEXT NOT NULL DEFAULT 'deploying',
   archive_sha256 TEXT NOT NULL,
   manifest       TEXT NOT NULL,
-  created_at     INTEGER NOT NULL,
-  activated_at   INTEGER
+  created_at     BIGINT NOT NULL,
+  activated_at   BIGINT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_deployments_version ON deployments (website_id, version);
 CREATE INDEX IF NOT EXISTS idx_deployments_website ON deployments (website_id, created_at);
@@ -58,8 +58,8 @@ CREATE INDEX IF NOT EXISTS idx_deployments_website ON deployments (website_id, c
 CREATE TABLE IF NOT EXISTS storage_objects (
   id         TEXT PRIMARY KEY,
   sha256     TEXT NOT NULL UNIQUE,
-  size       INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
+  size       BIGINT NOT NULL,
+  created_at BIGINT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS audit_events (
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   action     TEXT NOT NULL,
   target     TEXT NOT NULL,
   detail     TEXT NOT NULL DEFAULT '{}',
-  created_at INTEGER NOT NULL
+  created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_events (created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_events (actor);
@@ -76,5 +76,5 @@ CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_events (actor);
 -- Schema migration tracking (portable).
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version    TEXT PRIMARY KEY,
-  applied_at INTEGER NOT NULL
+  applied_at BIGINT NOT NULL
 );
