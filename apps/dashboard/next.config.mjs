@@ -7,10 +7,13 @@ const nextConfig = {
   // code only ever requests relative /api/v1/* URLs (spec: no localhost calls
   // from browser-facing code).
   async rewrites() {
+    const apiOrigin =
+      process.env.API_INTERNAL_URL ??
+      `http://127.0.0.1:${process.env.API_PORT ?? 4000}`;
     return [
       {
         source: '/api/:path*',
-        destination: `http://127.0.0.1:${process.env.API_PORT ?? 4000}/api/:path*`,
+        destination: `${apiOrigin}/api/:path*`,
       },
     ];
   },
