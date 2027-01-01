@@ -49,6 +49,7 @@ export interface QevoraConfig {
       db: string;
       user: string;
       password: string;
+      url?: string;
     };
   };
 
@@ -123,6 +124,7 @@ export const loadConfig = (): QevoraConfig => {
         db: env('POSTGRES_DB', 'qevora'),
         user: env('POSTGRES_USER', 'qevora'),
         password: env('POSTGRES_PASSWORD'),
+        url: env('DATABASE_URL') || undefined,
       },
     },
 
