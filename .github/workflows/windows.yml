@@ -51,4 +51,4 @@ jobs:
           exit 0
 
       - name: API build (Windows)
-        run: pnpm --filter @qevora/api run build
+        run: pnpm --filter @qevora/api... run build
