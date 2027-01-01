@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: qevora-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "4000"
+      - key: DB_TYPE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: STORAGE_DATA_DIR
+        value: /app/.data/storage
+      - key: QEVORA_LOCAL_MODE
+        value: "true"
+      - key: QEVORA_LOCAL_BASE_DOMAIN
+        value: qevora.local
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: MAX_UPLOAD_FILES
+        value: "500"

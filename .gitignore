@@ -131,6 +131,15 @@ dist
 # pnpm
 .pnpm-store
 
+# Qevora local runtime data (databases, object store, site files, logs)
+.data/
+
+# Qevora local mode marker files
+*.local-state.json
+
+# Turbo remote cache
+.turbo/
+
 # yarn v3
 .pnp.*
 .yarn/*

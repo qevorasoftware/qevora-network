@@ -1,0 +1,61 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: "4000"
+      DB_TYPE: "${DB_TYPE:-sqlite}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      DB_DATA_DIR: "/app/.data/db"
+      STORAGE_DATA_DIR: "/app/.data/storage"
+      QEVORA_LOCAL_MODE: "${QEVORA_LOCAL_MODE:-true}"
+      QEVORA_LOCAL_BASE_DOMAIN: "${QEVORA_LOCAL_BASE_DOMAIN:-qevora.local}"
+      SESSION_SECRET: "${SESSION_SECRET:?Set SESSION_SECRET in environment (min 32 chars)}"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-50}"
+      MAX_UPLOAD_FILES: "${MAX_UPLOAD_FILES:-500}"
+    volumes:
+      - qevora_data:/app/.data
+    expose:
+      - "4000"
+
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: "http://api:4000"
+    expose:
+      - "3000"
+
+  edge:
+    build:
+      context: .
+      target: edge
+    restart: unless-stopped
+    depends_on:
+      - api
+      - dashboard
+    environment:
+      NODE_ENV: production
+      EDGE_PORT: "8080"
+      API_PORT: "4000"
+      DASHBOARD_PORT: "3000"
+      EDGE_API_UPSTREAM: "http://api:4000"
+      EDGE_DASHBOARD_UPSTREAM: "http://dashboard:3000"
+      STORAGE_DATA_DIR: "/app/.data/storage"
+      QEVORA_LOCAL_MODE: "${QEVORA_LOCAL_MODE:-true}"
+      QEVORA_LOCAL_BASE_DOMAIN: "${QEVORA_LOCAL_BASE_DOMAIN:-qevora.local}"
+    volumes:
+      - qevora_data:/app/.data
+    ports:
+      - "8080:8080"
+
+volumes:
+  qevora_data:
